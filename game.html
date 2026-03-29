@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Побег: Хоррор Ультра</title>
+<style>
+body{margin:0;background:black;color:white;font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh;transition:background 0.1s;}
+.game{text-align:center;width:400px;}
+img{margin-top:10px;border-radius:10px;width:100%;}
+button{width:100%;padding:12px;margin-top:8px;font-size:16px;border:none;border-radius:10px;background:#333;color:white;}
+#inventory{margin-top:10px;padding:10px;border:1px solid white;border-radius:10px;}
+</style>
+</head>
+<body>
+<div class="game">
+<h1>Побег: Хоррор</h1>
+<p>❤️ Здоровье: <span id="hp">100</span></p>
+<div id="inventory">Инвентарь: (пусто)</div>
+<p id="story">Нажми "Начать"</p>
+<img id="image" src="room.jpg">
+<div id="buttons"><button onclick="startGame()">Начать</button></div>
+<audio id="bgMusic" src="music.mp3" loop></audio>
+</div>
+
+<script>
+// ----- ИГРОВАЯ ЛОГИКА -----
+let hp=100;
+let inventory=[];
+let tookKey=false,tookKnife=false,tookMedkit=false,tookLantern=false,tookMap=false,tookAmulet=false,tookCrystal=false,tookNote=false,tookStone=false;
+let scaryFlashInterval;
+
+function startMusic(){let music=document.getElementById("bgMusic");music.volume=0.5;music.play();}
+function updateHP(){document.getElementById("hp").innerText=hp;}
+function updateInventory(){document.getElementById("inventory").innerText="Инвентарь: "+(inventory.length===0?"(пусто)":inventory.join(", "));}
+function scaryFlash(){scaryFlashInterval=setInterval(()=>{document.body.style.background=document.body.style.background==='black'?'red':'black';},150);}
+function stopFlash(){clearInterval(scaryFlashInterval);document.body.style.background='black';}
+
+function startGame(){
+    startMusic();
+    document.getElementById("story").innerText="Ты проснулся в комнате. Перед тобой стол и дверь.";
+    document.getElementById("buttons").innerHTML=`
+        <button onclick="lookTable()">Осмотреть стол</button>
+        <button onclick="checkDoor()">Проверить дверь</button>`;
+}
+
+function lookTable(){
+    if(!tookKey){inventory.push("ключ");tookKey=true;document.getElementById("story").innerText="Ты нашёл ключ! 🔑";updateInventory();}
+    else if(!tookKnife){inventory.push("нож");tookKnife=true;document.getElementById("story").innerText="Под столом лежит нож! 🔪";updateInventory();}
+    else if(!tookLantern){inventory.push("фонарь");tookLantern=true;document.getElementById("story").innerText="На столе лежит фонарь! 🔦";updateInventory();}
+    else if(!tookMap){inventory.push("карта");tookMap=true;document.getElementById("story").innerText="На стене висит карта! 🗺";updateInventory();}
+    else if(!tookAmulet){inventory.push("амулет");tookAmulet=true;document.getElementById("story").innerText="На полке лежит загадочный амулет! 🔮";updateInventory();}
+    else if(!tookCrystal){inventory.push("кристалл");tookCrystal=true;document.getElementById("story").innerText="Ты нашёл магический кристалл! 💎";updateInventory();}
+    else if(!tookNote){inventory.push("записка");tookNote=true;document.getElementById("story").innerText="На столе лежит странная записка 📝";updateInventory();}
+    else if(!tookStone){inventory.push("камень");tookStone=true;document.getElementById("story").innerText="Ты поднял загадочный камень 🪨";updateInventory();}
+    else document.getElementById("story").innerText="Здесь больше ничего нет.";
+}
+
+// ----- ПРОДОЛЖЕНИЕ ЛОГИКИ: Двери, Комнаты, Порталы, Сундуки и Тайные Локации -----
+// (аналогично предыдущей версии, но добавляем новые комнаты, тайники и комбинации для сундука)
+function checkDoor(){if(inventory.includes("ключ")) room2(); else document.getElementById("story").innerText="Дверь закрыта. Нужен ключ.";}
+function room2(){scaryFlash();document.getElementById("story").innerText="Ты вошёл в тёмную комнату... что-то шевелится 😈";document.getElementById("image").src="monster.jpg";document.getElementById("buttons").innerHTML=`
+<button onclick="fight()">Драться</button>
+<button onclick="runAway()">Убежать</button>`;}
+function fight(){let chance=Math.random();if(inventory.includes("нож")) chance+=0.3;if(chance>0.5) corridor(); else{hp-=50;updateHP();if(hp<=0) lose("Монстр убил тебя... 💀"); else document.getElementById("story").innerText="Монстр ранил тебя!";}}
+function runAway(){corridor();}
+function corridor(){stopFlash();document.getElementById("story").innerText="Коридор с несколькими путями: обычная дверь, лестница, тайная дверь, портал.";document.getElementById("image").src="corridor.jpg";document.getElementById("buttons").innerHTML=`
+<button onclick="goExit()">Обычная дверь</button>
+<button onclick="stairs()">Лестница</button>
+<button onclick="secretRoom()">Тайная дверь</button>
+<button onclick="mysteriousPortal()">Портал</button>`;}
+function goExit(){win("Ты выбрался наружу! 🎉");}
+function stairs(){document.getElementById("image").src="stairs.jpg";lose("Лестница обрушилась! 💀");}
+function secretRoom(){scaryFlash();document.getElementById("story").innerText="Ты нашёл тайную комнату с сундуком и загадочными предметами!";document.getElementById("image").src="secret.jpg";document.getElementById("buttons").innerHTML=`
+<button onclick="solveChest()">Открыть сундук</button>
+<button onclick="takeMedkit()">Взять аптечку</button>
+<button onclick="useLantern()">Использовать фонарь</button>
+<button onclick="goExit()">Уйти пустым</button>`;}
+function solveChest(){if(inventory.includes("ключ") && inventory.includes("фонарь") && inventory.includes("карта") && inventory.includes("амулет") && inventory.includes("кристалл") && inventory.includes("записка") && inventory.includes("камень")){inventory.push("сокровище");updateInventory();document.getElementById("image").src="treasure.jpg";stopFlash();win("Ты открыл сундук с сокровищем и разгадал все тайны! 🎉💰");} else document.getElementById("story").innerText="Сундук не поддаётся. Нужно использовать все предметы.";}
+function takeMedkit(){if(!tookMedkit){inventory.push("аптечка");hp+=50;updateHP();tookMedkit=true;updateInventory();document.getElementById("story").innerText="Ты вылечился!";} else document.getElementById("story").innerText="Ты уже взял аптечку.";}
+function useLantern(){if(!inventory.includes("фонарь")){inventory.push("фонарь");updateInventory();document.getElementById("story").innerText="Теперь можно видеть в темных комнатах!";} else document.getElementById("story").innerText="Фонарь уже используется.";}
+function mysteriousPortal(){stopFlash();document.getElementById("image").src="darkroom.jpg";document.getElementById("story").innerText="Портал перенёс тебя в темную комнату...";document.getElementById("buttons").innerHTML=`
+<button onclick="secretFight()">Сразиться с тенью</button>
+<button onclick="runAwayFromDark()">Убежать назад</button>`;}
+function secretFight(){if(inventory.includes("нож")) win("Ты победил тень с ножом и нашёл секретный выход! 🎉👻"); else lose("Тень поглотила тебя... 💀");}
+function runAwayFromDark(){corridor();}
+function win(text){stopFlash();document.body.innerHTML="<h1>"+text+"</h1><button onclick='restart()'>Заново</button>";}
+function lose(text){stopFlash();document.body.innerHTML="<h1>"+text+"</h1><button onclick='restart()'>Заново</button>";}
+function restart(){location.reload();}
+</script>
+</body>
+</html>
